@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 – 2026-12-09
+
+- Content normalizer: the words around any block tag, opening or closing (e.g. `<h1>`, `</ul>`, `<blockquote>`,
+  `<figcaption>`, `<section>`, `<hr>`), are not glued together anymore, the same way the API cleans the page.
+
 ## 1.1.0 – 2026-11-23
 
 - Client info (`iam`): the content block state on the site, `ClientIam::$contentBlock` (`ContentBlock` model with

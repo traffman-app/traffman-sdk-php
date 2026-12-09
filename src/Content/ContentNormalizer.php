@@ -15,6 +15,14 @@ use Traffman\Sdk\Model\ContentItem;
  */
 final class ContentNormalizer
 {
+    /**
+     * The tags which separate the words, both opening and closing ones, while the inline tags (e.g. `<span>`, `<b>`)
+     * may be put inside a word, so they are stripped without a space. The API cleans the page the same way.
+     */
+    private const BLOCK_TAGS_PATTERN = '#</?(?:p|div|br|hr|li|ul|ol|dl|dt|dd|h[1-6]|tr|td|th|table|thead|tbody|tfoot'
+        . '|caption|section|article|header|footer|nav|aside|main|blockquote|pre|figure|figcaption|address|details'
+        . '|summary)\b[^>]*>#i';
+
     public function __construct()
     {
         if (!extension_loaded('mbstring')) {
@@ -31,7 +39,7 @@ final class ContentNormalizer
         $text = mb_scrub($text, 'UTF-8');
         $text = (string) preg_replace('#<(script|style)\b[^>]*>.*?</\1\s*>#is', ' ', $text);
         // a block tag separates words, so it is replaced with a space before the tags are stripped
-        $text = (string) preg_replace('#<(br|/p|/div|/li|/h[1-6]|/tr|/td|/th)\b[^>]*>#i', ' ', $text);
+        $text = (string) preg_replace(self::BLOCK_TAGS_PATTERN, ' ', $text);
         $text = strip_tags($text);
         $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $text = (string) preg_replace('/\s+/u', ' ', $text);

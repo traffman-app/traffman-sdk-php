@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 – 2026-12-15
+
+- Content push: the featured image of the item, `ContentItem::$image` (optional, the last argument), shown by the
+  content block. Without it, the API takes the image the page of the item shares on the social networks
+  (`og:image`).
+- `ContentItem::$title` is required (`string` instead of `?string`), as the API rejects the item without the title
+  now: it is 5–255 characters.
+
 ## 1.1.1 – 2026-12-09
 
 - Content normalizer: the words around any block tag, opening or closing (e.g. `<h1>`, `</ul>`, `<blockquote>`,

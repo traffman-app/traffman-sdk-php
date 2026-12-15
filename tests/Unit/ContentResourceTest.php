@@ -23,7 +23,7 @@ final class ContentResourceTest extends TestCase
         $result = $this->createClient()->content()->push(
             ['1', '2', '3', '1'],
             [
-                self::item('1'),
+                self::item('1', 'https://example.com/images/post-1.jpg'),
                 self::item('2'),
             ],
         );
@@ -47,9 +47,14 @@ final class ContentResourceTest extends TestCase
                 'title' => 'Заголовок',
                 'content' => str_repeat('Текст ', 30),
                 'updatedAt' => '2026-01-01T10:00:00+02:00',
+                'image' => 'https://example.com/images/post-1.jpg',
             ],
             self::list($body['items'])[0],
         );
+        // the item without the image sends it as null, so the API takes the image of its page
+        $itemWithoutImage = self::list($body['items'])[1];
+        self::assertIsArray($itemWithoutImage);
+        self::assertNull($itemWithoutImage['image']);
         self::assertArrayNotHasKey('_env', $body);
         // unicode is sent as is, not escaped
         self::assertStringContainsString('Заголовок', $request->getBody());
@@ -193,7 +198,7 @@ final class ContentResourceTest extends TestCase
         return array_values($value);
     }
 
-    private static function item(string $id): ContentItem
+    private static function item(string $id, ?string $image = null): ContentItem
     {
         return new ContentItem(
             id: $id,
@@ -202,6 +207,7 @@ final class ContentResourceTest extends TestCase
             title: 'Заголовок',
             content: str_repeat('Текст ', 30),
             updatedAt: new DateTimeImmutable('2026-01-01T10:00:00+02:00'),
+            image: $image,
         );
     }
 }

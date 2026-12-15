@@ -167,6 +167,7 @@ $item = new ContentItem(
     title: $normalizer->normalizeTitle($post->title),
     content: $normalizer->normalize($post->html),
     updatedAt: $post->updatedAt,
+    image: $post->featuredImageUrl, // optional: the page's og:image is taken without it
 );
 
 // $mapIds is the FULL list of the IDs that must exist: the API removes every item missing from it

@@ -145,7 +145,17 @@ final class ContentResourceTest extends TestCase
     public function testTargetedSendsSignedUserIp(): void
     {
         $this->transport->append(MockTransport::json(['items' => [
-            ['id' => 'redirect-1', 'language' => 'en', 'content' => 'Hello'],
+            [
+                'id' => 'redirect-1',
+                'language' => 'en',
+                'title' => 'Hello world',
+                'content' => 'Hello',
+                'image' => [
+                    'url' => 'https://media.traffman.com/content/ab/cd/abcd.webp',
+                    'width' => 640,
+                    'height' => 360,
+                ],
+            ],
         ]]));
 
         $content = $this->createClient(userIp: '203.0.113.7')->content()->targeted(2, 'en');
@@ -160,6 +170,8 @@ final class ContentResourceTest extends TestCase
         );
         self::assertTrue(ServerSignature::isRequestValid($request, self::API_SECRET));
         self::assertSame('redirect-1', $content->items[0]->id);
+        self::assertSame('Hello world', $content->items[0]->title);
+        self::assertSame('https://media.traffman.com/content/ab/cd/abcd.webp', $content->items[0]->image?->url);
     }
 
     public function testTargetedExplicitIpOverridesResolver(): void

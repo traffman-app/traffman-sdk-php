@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 – Unreleased
+
+- Targeted content: the title of the item, `TargetedContentItem::$title`, and its thumbnail,
+  `TargetedContentItem::$image` (`TargetedContentImage` model with `url`, `width` and `height`, or `null` when
+  the content has none yet), so the content block can show the image with the title. The title is required in
+  the response, so this version needs the API that gives it.
+
 ## 1.2.0 – 2026-12-15
 
 - Content push: the featured image of the item, `ContentItem::$image` (optional, the last argument), shown by the

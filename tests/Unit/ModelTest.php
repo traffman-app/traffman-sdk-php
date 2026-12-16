@@ -9,6 +9,7 @@ use Traffman\Sdk\Exception\ValidationException;
 use Traffman\Sdk\Model\Chart;
 use Traffman\Sdk\Model\ClientIam;
 use Traffman\Sdk\Model\ConfirmationResult;
+use Traffman\Sdk\Model\TargetedContentItem;
 use Traffman\Sdk\Testing\MockTransport;
 use Traffman\Sdk\Tests\Support\Fixtures;
 use Traffman\Sdk\Tests\Support\TestCase;
@@ -63,6 +64,48 @@ final class ModelTest extends TestCase
         self::assertSame($idle, $iam->contentBlock->idle);
         self::assertSame($lastRequestedAt, $iam->contentBlock->lastRequestedAt?->format(DATE_ATOM));
         self::assertSame($contentBlock, $iam->contentBlock->raw);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, ?array{string, int, int}}>
+     */
+    public static function targetedContentItemImages(): iterable
+    {
+        yield 'with the image' => [
+            [
+                'image' => [
+                    'url' => 'https://media.traffman.com/content/ab/cd/abcd.webp',
+                    'width' => 640,
+                    'height' => 360,
+                ],
+            ],
+            ['https://media.traffman.com/content/ab/cd/abcd.webp', 640, 360],
+        ];
+        yield 'without the image' => [['image' => null], null];
+        yield 'without the image field' => [[], null];
+    }
+
+    /**
+     * @param array<string, mixed> $image
+     * @param ?array{string, int, int} $expectedImage
+     */
+    #[DataProvider('targetedContentItemImages')]
+    public function testTargetedContentItemImage(array $image, ?array $expectedImage): void
+    {
+        $data = ['id' => 'redirect-1', 'language' => 'en', 'title' => 'Title', 'content' => 'Content'] + $image;
+
+        $item = TargetedContentItem::fromArray($data);
+
+        self::assertSame('Title', $item->title);
+        self::assertSame($data, $item->raw);
+
+        if ($expectedImage === null) {
+            self::assertNull($item->image);
+        } else {
+            self::assertNotNull($item->image);
+            self::assertSame($expectedImage, [$item->image->url, $item->image->width, $item->image->height]);
+            self::assertSame($image['image'], $item->image->raw);
+        }
     }
 
     public function testRawOfTheListItems(): void

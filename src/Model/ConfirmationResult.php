@@ -12,7 +12,7 @@ use Traffman\Sdk\Internal\Data;
  * When the request is accepted, the API confirms the client asynchronously by calling the callback URL
  * (see {@see \Traffman\Sdk\Webhook\ClientConfirmWebhookHandler}), which receives the client ID.
  */
-final class ConfirmationResult
+final class ConfirmationResult extends ResponseModel
 {
     /**
      * @internal Build the model with {@see self::fromArray()}: the constructor arguments may change
@@ -29,20 +29,12 @@ final class ConfirmationResult
     }
 
     /**
-     * @param array<mixed> $data
-     */
-    public static function fromArray(array $data): self
-    {
-        return self::fromData(new Data($data));
-    }
-
-    /**
      * @internal
      */
-    public static function fromData(Data $data): self
+    public static function fromData(Data $data): static
     {
         $clientId = $data->nullableString('id');
 
-        return new self($clientId !== null, $data->string('message'), $clientId, $data->all());
+        return new static($clientId !== null, $data->string('message'), $clientId, $data->all());
     }
 }

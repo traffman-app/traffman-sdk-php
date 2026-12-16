@@ -9,7 +9,7 @@ use Traffman\Sdk\Internal\Data;
 /**
  * Content targeted to the site visitor (`GET /clients/{id}/content/targeted/{limit}`).
  */
-final class TargetedContent
+final class TargetedContent extends ResponseModel
 {
     /**
      * @internal Build the model with {@see self::fromArray()}: the constructor arguments may change
@@ -24,19 +24,11 @@ final class TargetedContent
     }
 
     /**
-     * @param array<mixed> $data Decoded API response.
-     */
-    public static function fromArray(array $data): self
-    {
-        return self::fromData(new Data($data));
-    }
-
-    /**
      * @internal
      */
-    public static function fromData(Data $data): self
+    public static function fromData(Data $data): static
     {
-        return new self(
+        return new static(
             $data->mapList('items', TargetedContentItem::fromData(...)),
             $data->all(),
         );

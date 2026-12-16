@@ -16,7 +16,7 @@ use Traffman\Sdk\Internal\Data;
  * | Works                                   | false  | date              |
  * | Stopped working (no requests for 72 h)  | true   | date              |
  */
-final class ContentBlock
+final class ContentBlock extends ResponseModel
 {
     /**
      * @internal Build the model with {@see self::fromArray()}: the constructor arguments may change
@@ -36,19 +36,11 @@ final class ContentBlock
     }
 
     /**
-     * @param array<mixed> $data Decoded API response.
-     */
-    public static function fromArray(array $data): self
-    {
-        return self::fromData(new Data($data));
-    }
-
-    /**
      * @internal
      */
-    public static function fromData(Data $data): self
+    public static function fromData(Data $data): static
     {
-        return new self(
+        return new static(
             $data->bool('idle'),
             $data->nullableDateTime('lastRequestedAt'),
             $data->all(),

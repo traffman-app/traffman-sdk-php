@@ -10,7 +10,7 @@ use Traffman\Sdk\Internal\Data;
 /**
  * Data series of a chart.
  */
-final class ChartDataset
+final class ChartDataset extends ResponseModel
 {
     /**
      * @param string|int $name Metric type of the series, or `ctr` (click-through rate, %).
@@ -28,17 +28,9 @@ final class ChartDataset
     }
 
     /**
-     * @param array<mixed> $data
-     */
-    public static function fromArray(array $data): self
-    {
-        return self::fromData(new Data($data));
-    }
-
-    /**
      * @internal
      */
-    public static function fromData(Data $data): self
+    public static function fromData(Data $data): static
     {
         $name = $data->all()['name'] ?? null;
 
@@ -46,6 +38,6 @@ final class ChartDataset
             throw new UnexpectedResponseException('The response field "name" of a chart dataset is invalid.');
         }
 
-        return new self($name, Chart::filterScalars($data->array('values')), $data->all());
+        return new static($name, Chart::filterScalars($data->array('values')), $data->all());
     }
 }

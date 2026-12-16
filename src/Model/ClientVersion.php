@@ -9,7 +9,7 @@ use Traffman\Sdk\Internal\Data;
 /**
  * Versions of the integration (plugin/module) required and preferred by the API.
  */
-final class ClientVersion
+final class ClientVersion extends ResponseModel
 {
     /**
      * @internal Build the model with {@see self::fromArray()}: the constructor arguments may change
@@ -24,19 +24,11 @@ final class ClientVersion
     }
 
     /**
-     * @param array<mixed> $data Decoded API response.
-     */
-    public static function fromArray(array $data): self
-    {
-        return self::fromData(new Data($data));
-    }
-
-    /**
      * @internal
      */
-    public static function fromData(Data $data): self
+    public static function fromData(Data $data): static
     {
-        return new self(
+        return new static(
             $data->string('required'),
             $data->string('preferable'),
             $data->all(),

@@ -9,7 +9,7 @@ use Traffman\Sdk\Internal\Data;
 /**
  * Result of a content push (`PUT /clients/{id}/content/push`).
  */
-final class PushResult
+final class PushResult extends ResponseModel
 {
     /**
      * @internal Build the model with {@see self::fromArray()}: the constructor arguments may change
@@ -25,19 +25,11 @@ final class PushResult
     }
 
     /**
-     * @param array<mixed> $data Decoded API response.
-     */
-    public static function fromArray(array $data): self
-    {
-        return self::fromData(new Data($data));
-    }
-
-    /**
      * @internal
      */
-    public static function fromData(Data $data): self
+    public static function fromData(Data $data): static
     {
-        return new self(
+        return new static(
             PushCounts::fromData($data->object('counts')),
             $data->mapList('failed', PushFailure::fromData(...)),
             $data->all(),

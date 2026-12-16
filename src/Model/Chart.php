@@ -9,7 +9,7 @@ use Traffman\Sdk\Internal\Data;
 /**
  * Statistics chart (`GET /clients/{id}/content/statistics`).
  */
-final class Chart
+final class Chart extends ResponseModel
 {
     /**
      * @param string $period `day`, `week`, `month` or `year`.
@@ -31,19 +31,11 @@ final class Chart
     }
 
     /**
-     * @param array<mixed> $data
-     */
-    public static function fromArray(array $data): self
-    {
-        return self::fromData(new Data($data));
-    }
-
-    /**
      * @internal
      */
-    public static function fromData(Data $data): self
+    public static function fromData(Data $data): static
     {
-        return new self(
+        return new static(
             $data->string('period'),
             self::filterScalars($data->array('valuesMap')),
             $data->mapList('datasets', ChartDataset::fromData(...)),

@@ -9,7 +9,7 @@ use Traffman\Sdk\Internal\Data;
 /**
  * Notice for the site administrator.
  */
-final class Notice
+final class Notice extends ResponseModel
 {
     /**
      * @internal Build the model with {@see self::fromArray()}: the constructor arguments may change
@@ -25,19 +25,11 @@ final class Notice
     }
 
     /**
-     * @param array<mixed> $data Decoded API response.
-     */
-    public static function fromArray(array $data): self
-    {
-        return self::fromData(new Data($data));
-    }
-
-    /**
      * @internal
      */
-    public static function fromData(Data $data): self
+    public static function fromData(Data $data): static
     {
-        return new self(
+        return new static(
             $data->string('type'),
             $data->string('message'),
             $data->all(),

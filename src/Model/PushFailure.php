@@ -9,7 +9,7 @@ use Traffman\Sdk\Internal\Data;
 /**
  * Content item rejected by the push.
  */
-final class PushFailure
+final class PushFailure extends ResponseModel
 {
     /**
      * @internal Build the model with {@see self::fromArray()}: the constructor arguments may change
@@ -26,19 +26,11 @@ final class PushFailure
     }
 
     /**
-     * @param array<mixed> $data Decoded API response.
-     */
-    public static function fromArray(array $data): self
-    {
-        return self::fromData(new Data($data));
-    }
-
-    /**
      * @internal
      */
-    public static function fromData(Data $data): self
+    public static function fromData(Data $data): static
     {
-        return new self(
+        return new static(
             $data->string('id'),
             $data->mapList('violations', Violation::fromData(...)),
             $data->all(),

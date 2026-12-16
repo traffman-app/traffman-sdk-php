@@ -10,7 +10,7 @@ use Traffman\Sdk\Internal\Data;
 /**
  * Next renewal of the subscription.
  */
-final class SubscriptionRenewal
+final class SubscriptionRenewal extends ResponseModel
 {
     /**
      * @internal Build the model with {@see self::fromArray()}: the constructor arguments may change
@@ -26,19 +26,11 @@ final class SubscriptionRenewal
     }
 
     /**
-     * @param array<mixed> $data Decoded API response.
-     */
-    public static function fromArray(array $data): self
-    {
-        return self::fromData(new Data($data));
-    }
-
-    /**
      * @internal
      */
-    public static function fromData(Data $data): self
+    public static function fromData(Data $data): static
     {
-        return new self(
+        return new static(
             $data->string('interval'),
             $data->dateTime('renewsAt'),
             $data->all(),

@@ -9,7 +9,7 @@ use Traffman\Sdk\Internal\Data;
 /**
  * Content item to show to the site visitor.
  */
-final class TargetedContentItem
+final class TargetedContentItem extends ResponseModel
 {
     /**
      * @internal Build the model with {@see self::fromArray()}: the constructor arguments may change
@@ -31,21 +31,13 @@ final class TargetedContentItem
     }
 
     /**
-     * @param array<mixed> $data Decoded API response.
-     */
-    public static function fromArray(array $data): self
-    {
-        return self::fromData(new Data($data));
-    }
-
-    /**
      * @internal
      */
-    public static function fromData(Data $data): self
+    public static function fromData(Data $data): static
     {
         $image = $data->nullableObject('image');
 
-        return new self(
+        return new static(
             $data->string('id'),
             $data->string('language'),
             $data->string('title'),

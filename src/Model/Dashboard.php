@@ -9,7 +9,7 @@ use Traffman\Sdk\Internal\Data;
 /**
  * Dashboard of the client (`GET /clients/{id}/dashboard`).
  */
-final class Dashboard
+final class Dashboard extends ResponseModel
 {
     /**
      * @internal Build the model with {@see self::fromArray()}: the constructor arguments may change
@@ -30,19 +30,11 @@ final class Dashboard
     }
 
     /**
-     * @param array<mixed> $data Decoded API response.
-     */
-    public static function fromArray(array $data): self
-    {
-        return self::fromData(new Data($data));
-    }
-
-    /**
      * @internal
      */
-    public static function fromData(Data $data): self
+    public static function fromData(Data $data): static
     {
-        return new self(
+        return new static(
             $data->mapList('notices', Notice::fromData(...)),
             Points::fromData($data->object('points')),
             ContentCount::fromData($data->object('content')),

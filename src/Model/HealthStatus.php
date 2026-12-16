@@ -9,7 +9,7 @@ use Traffman\Sdk\Internal\Data;
 /**
  * Common health of the API (`GET /health/common`).
  */
-final class HealthStatus
+final class HealthStatus extends ResponseModel
 {
     /**
      * @internal Build the model with {@see self::fromArray()}: the constructor arguments may change
@@ -25,19 +25,11 @@ final class HealthStatus
     }
 
     /**
-     * @param array<mixed> $data Decoded API response.
-     */
-    public static function fromArray(array $data): self
-    {
-        return self::fromData(new Data($data));
-    }
-
-    /**
      * @internal
      */
-    public static function fromData(Data $data): self
+    public static function fromData(Data $data): static
     {
-        return new self(
+        return new static(
             $data->string('status'),
             $data->nullableString('clientIp'),
             $data->all(),

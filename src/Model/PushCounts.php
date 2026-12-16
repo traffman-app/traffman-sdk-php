@@ -9,7 +9,7 @@ use Traffman\Sdk\Internal\Data;
 /**
  * Counts of the processed content items.
  */
-final class PushCounts
+final class PushCounts extends ResponseModel
 {
     /**
      * @internal Build the model with {@see self::fromArray()}: the constructor arguments may change
@@ -28,19 +28,11 @@ final class PushCounts
     }
 
     /**
-     * @param array<mixed> $data Decoded API response.
-     */
-    public static function fromArray(array $data): self
-    {
-        return self::fromData(new Data($data));
-    }
-
-    /**
      * @internal
      */
-    public static function fromData(Data $data): self
+    public static function fromData(Data $data): static
     {
-        return new self(
+        return new static(
             $data->int('total'),
             $data->int('inserted'),
             $data->int('updated'),

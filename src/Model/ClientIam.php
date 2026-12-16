@@ -10,7 +10,7 @@ use Traffman\Sdk\Internal\Data;
 /**
  * Information about the authenticated client (`GET /clients/iam`).
  */
-final class ClientIam
+final class ClientIam extends ResponseModel
 {
     /**
      * @internal Build the model with {@see self::fromArray()}: the constructor arguments may change
@@ -31,19 +31,11 @@ final class ClientIam
     }
 
     /**
-     * @param array<mixed> $data Decoded API response.
-     */
-    public static function fromArray(array $data): self
-    {
-        return self::fromData(new Data($data));
-    }
-
-    /**
      * @internal
      */
-    public static function fromData(Data $data): self
+    public static function fromData(Data $data): static
     {
-        return new self(
+        return new static(
             $data->string('id'),
             $data->nullableString('description'),
             Subscription::fromData($data->object('subscription')),

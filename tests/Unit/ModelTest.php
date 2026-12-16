@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Traffman\Sdk\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionClass;
 use Traffman\Sdk\Exception\ValidationException;
 use Traffman\Sdk\Model\Chart;
 use Traffman\Sdk\Model\ClientIam;
 use Traffman\Sdk\Model\ConfirmationResult;
+use Traffman\Sdk\Model\ResponseModel;
 use Traffman\Sdk\Model\TargetedContentItem;
 use Traffman\Sdk\Testing\MockTransport;
 use Traffman\Sdk\Tests\Support\Fixtures;
@@ -106,6 +108,32 @@ final class ModelTest extends TestCase
             self::assertSame($expectedImage, [$item->image->url, $item->image->width, $item->image->height]);
             self::assertSame($image['image'], $item->image->raw);
         }
+    }
+
+    /**
+     * Each model of the response data keeps its unmapped fields in `raw`, so a model with `raw` is the one
+     * built from the response, which has to be built the same way as the others.
+     */
+    public function testResponseModelsExtendResponseModel(): void
+    {
+        $models = 0;
+
+        foreach (glob(__DIR__ . '/../../src/Model/*.php') ?: [] as $file) {
+            /** @var class-string $className */
+            $className = 'Traffman\\Sdk\\Model\\' . basename($file, '.php');
+            $class = new ReflectionClass($className);
+
+            if ($class->isAbstract() || !$class->hasProperty('raw')) {
+                continue;
+            }
+
+            self::assertTrue($class->isSubclassOf(ResponseModel::class), $class->getName());
+            self::assertTrue($class->isFinal(), $class->getName());
+
+            $models++;
+        }
+
+        self::assertGreaterThan(20, $models);
     }
 
     public function testRawOfTheListItems(): void

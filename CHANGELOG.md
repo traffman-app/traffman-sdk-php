@@ -1,11 +1,13 @@
 # Changelog
 
-## 1.3.0 – Unreleased
+## 1.3.0 – 2026-12-16
 
 - Targeted content: the title of the item, `TargetedContentItem::$title`, and its thumbnail,
   `TargetedContentItem::$image` (`TargetedContentImage` model with `url`, `width` and `height`, or `null` when
   the content has none yet), so the content block can show the image with the title. The title is required in
   the response, so this version needs the API that gives it.
+- The response models extend the new abstract `ResponseModel`, which gives them `fromArray()`, so it is the same for
+  all of them. Nothing changes for the code using the models.
 
 ## 1.2.0 – 2026-12-15
 

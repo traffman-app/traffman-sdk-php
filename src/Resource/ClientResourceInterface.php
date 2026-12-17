@@ -8,6 +8,7 @@ use Traffman\Sdk\Enum\ClientType;
 use Traffman\Sdk\Exception\TraffmanExceptionInterface;
 use Traffman\Sdk\Model\ClientIam;
 use Traffman\Sdk\Model\ConfirmationResult;
+use Traffman\Sdk\Model\ContentBlockAssets;
 use Traffman\Sdk\Model\Dashboard;
 use Traffman\Sdk\Model\SettingsUpdate;
 
@@ -48,4 +49,28 @@ interface ClientResourceInterface
      * @throws TraffmanExceptionInterface
      */
     public function updateSettings(SettingsUpdate $settings): void;
+
+    /**
+     * Script and styles of the content blocks, which the site stores and serves itself (from its own domain, so
+     * neither the Content Security Policy nor the ad blockers stop them). The script runs without `eval()`.
+     *
+     * The script holds the parameters, so keep the files of each set of them apart. It takes the language of the page
+     * from the `data-language` attribute of the blocks, so one set of the files serves all the languages of the site.
+     * Refresh them from time to time with the ETag of the stored ones.
+     *
+     * @param string $requestUrl URL of the site endpoint the script posts the block IDs to.
+     * @param string $blockClass CSS class of the block containers (`[a-z0-9_-]`).
+     * @param array<string, string|int> $formData Extra fields posted to `$requestUrl` (up to 9).
+     * @param string|null $etag {@see ContentBlockAssets::$etag} of the stored files.
+     *
+     * @return ContentBlockAssets|null Null when the files have not changed since the ones of `$etag`.
+     *
+     * @throws TraffmanExceptionInterface
+     */
+    public function contentBlockAssets(
+        string $requestUrl,
+        string $blockClass,
+        array $formData = [],
+        ?string $etag = null,
+    ): ?ContentBlockAssets;
 }

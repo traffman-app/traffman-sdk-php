@@ -10,6 +10,7 @@ use Traffman\Sdk\Http\Method;
 use Traffman\Sdk\Http\Operation;
 use Traffman\Sdk\Model\ClientIam;
 use Traffman\Sdk\Model\ConfirmationResult;
+use Traffman\Sdk\Model\ContentBlockAssets;
 use Traffman\Sdk\Model\Dashboard;
 use Traffman\Sdk\Model\SettingsUpdate;
 use Traffman\Sdk\Signature\Signer;
@@ -72,5 +73,30 @@ final class ClientResource implements ClientResourceInterface
             json: $settings->toArray(),
             operation: Operation::CLIENT_SETTINGS_UPDATE,
         );
+    }
+
+    public function contentBlockAssets(
+        string $requestUrl,
+        string $blockClass,
+        array $formData = [],
+        ?string $etag = null,
+    ): ?ContentBlockAssets {
+        $response = $this->api->request(
+            Method::GET,
+            'clients/content/blocks/assets',
+            query: [
+                'requestUrl' => $requestUrl,
+                'formData' => $formData !== [] ? $formData : null,
+                'blockClass' => $blockClass,
+            ],
+            operation: Operation::CLIENT_CONTENT_BLOCK_ASSETS,
+            headers: $etag !== null ? ['If-None-Match' => $etag] : [],
+        );
+
+        if ($response->getStatusCode() === 304) {
+            return null;
+        }
+
+        return ContentBlockAssets::fromArray($response->toArray())->withEtag($response->getHeader('ETag'));
     }
 }

@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Traffman\Sdk\Config;
 use Traffman\Sdk\Credentials\Credentials;
 use Traffman\Sdk\Enum\ClientType;
+use Traffman\Sdk\Enum\ContentBlockAssetType;
 use Traffman\Sdk\Enum\StatisticType;
 use Traffman\Sdk\Exception\AuthenticationException;
 use Traffman\Sdk\Transport\CurlTransport;
@@ -44,6 +45,17 @@ final class LocalApiTest extends TestCase
         self::assertGreaterThanOrEqual(0, $client->client()->dashboard()->content->total);
         self::assertNotSame('', $client->content()->statistics(StatisticType::CLIENT)->period);
         self::assertIsList($client->content()->pushedExternalIds());
+
+        $assets = $client->client()->contentBlockAssets('https://example.com/blocks', 'traffman-block');
+
+        self::assertNotNull($assets);
+        self::assertNotNull($assets->get(ContentBlockAssetType::SCRIPT));
+        self::assertNotNull($assets->get(ContentBlockAssetType::STYLE));
+        self::assertNull($client->client()->contentBlockAssets(
+            'https://example.com/blocks',
+            'traffman-block',
+            etag: $assets->etag,
+        ));
     }
 
     public function testWrongCredentialsAreRejected(): void

@@ -19,6 +19,7 @@ final class Operation
     public const CLIENT_IAM = 'client.iam';
     public const CLIENT_DASHBOARD = 'client.dashboard';
     public const CLIENT_SETTINGS_UPDATE = 'client.settings_update';
+    public const CLIENT_CONTENT_BLOCK_ASSETS = 'client.content_block_assets';
 
     public const CONTENT_PUSH = 'content.push';
     public const CONTENT_PUSHED_EXTERNAL_IDS = 'content.pushed_external_ids';

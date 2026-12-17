@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Traffman\Sdk\Tests\Unit;
 
 use Traffman\Sdk\Enum\ClientType;
+use Traffman\Sdk\Enum\ContentBlockAssetType;
 use Traffman\Sdk\Enum\ContentLanguageMode;
 use Traffman\Sdk\Environment\DefaultEnvironmentProvider;
 use Traffman\Sdk\Exception\MissingCredentialsException;
+use Traffman\Sdk\Http\Response;
 use Traffman\Sdk\Model\SettingsUpdate;
 use Traffman\Sdk\Testing\MockTransport;
 use Traffman\Sdk\Tests\Support\Fixtures;
@@ -157,5 +159,70 @@ final class ClientResourceTest extends TestCase
 
         self::assertTrue($result->alreadyConfirmed);
         self::assertSame(self::CLIENT_ID, $result->clientId);
+    }
+
+    public function testContentBlockAssetsSendsSignedRequestAndParsesResponse(): void
+    {
+        $data = Fixtures::contentBlockAssets();
+        $data['assets'] = [...(array) $data['assets'], ['type' => 'font', 'content' => '…', 'hash' => md5('font')]];
+        $this->transport->append(MockTransport::json($data, headers: ['ETag' => '"' . md5('assets') . '"']));
+
+        $assets = $this->createClient()->client()->contentBlockAssets(
+            requestUrl: 'https://example.com/wp-admin/admin-ajax.php',
+            blockClass: 'traffman-block',
+            formData: ['action' => 'traffman-blocks'],
+        );
+
+        $request = $this->transport->getLastRequest();
+        self::assertNotNull($request);
+        self::assertSame('GET', $request->getMethod());
+        self::assertSame(
+            'https://api.traffman.com/v1/clients/content/blocks/assets'
+                . '?requestUrl=https%3A%2F%2Fexample.com%2Fwp-admin%2Fadmin-ajax.php'
+                . '&formData%5Baction%5D=traffman-blocks&blockClass=traffman-block',
+            $request->getUrl(),
+        );
+        self::assertSame('', $request->getBody());
+        self::assertNull($request->getHeader('If-None-Match'));
+        self::assertTrue(ServerSignature::isRequestValid($request, self::API_SECRET));
+
+        self::assertNotNull($assets);
+        self::assertSame('"' . md5('assets') . '"', $assets->etag);
+        self::assertSame(['script', 'style', 'font'], array_map(static fn($asset) => $asset->type, $assets->assets));
+        self::assertSame('(function(a){})({});', $assets->get(ContentBlockAssetType::SCRIPT)?->content);
+        self::assertSame(md5('style'), $assets->get('style')?->hash);
+        self::assertNull($assets->get('image'));
+    }
+
+    public function testContentBlockAssetsWithoutOptionalParameters(): void
+    {
+        $this->transport->append(MockTransport::json(Fixtures::contentBlockAssets()));
+
+        $assets = $this->createClient()->client()->contentBlockAssets('https://example.com/blocks', 'traffman-block');
+
+        self::assertSame(
+            'https://api.traffman.com/v1/clients/content/blocks/assets'
+                . '?requestUrl=https%3A%2F%2Fexample.com%2Fblocks&blockClass=traffman-block',
+            $this->transport->getLastRequest()?->getUrl(),
+        );
+        self::assertNull($assets?->etag);
+    }
+
+    public function testContentBlockAssetsNotModified(): void
+    {
+        $etag = '"' . md5('assets') . '"';
+        $this->transport->append(new Response(304, ['ETag' => $etag]));
+
+        $assets = $this->createClient()->client()->contentBlockAssets(
+            'https://example.com/blocks',
+            'traffman-block',
+            etag: $etag,
+        );
+
+        $request = $this->transport->getLastRequest();
+        self::assertNotNull($request);
+        self::assertSame($etag, $request->getHeader('If-None-Match'));
+        self::assertTrue(ServerSignature::isRequestValid($request, self::API_SECRET));
+        self::assertNull($assets);
     }
 }

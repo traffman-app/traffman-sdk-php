@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0 – Unreleased
+
+- Content blocks: the script and the styles of the blocks, `client()->contentBlockAssets()`
+  (`ContentBlockAssets` model with the list of `ContentBlockAsset` files – `type`, `content`, `hash` – and the
+  `etag`), which the site stores and serves from its own domain. The script runs without `eval()`. With the `etag`
+  of the stored files, it gives `null` while they have not changed. The `ContentBlockAssetType` enum names the known
+  types. The script takes the language of the page from the `data-language` attribute of the blocks, so one set of
+  the files serves all the languages of the site.
+- `contentBlocks()->buildScriptUrl()` is deprecated: the page loaded that script from the API, packed into `eval()`.
+
 ## 1.3.0 – 2026-12-16
 
 - Targeted content: the title of the item, `TargetedContentItem::$title`, and its thumbnail,

@@ -89,4 +89,21 @@ final class Fixtures
             ],
         ];
     }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function contentBlockAssets(): array
+    {
+        return [
+            'assets' => [
+                ['type' => 'script', 'content' => '(function(a){})({});', 'hash' => md5('script')],
+                [
+                    'type' => 'style',
+                    'content' => '.traffman-block[data-version] {position: relative;}',
+                    'hash' => md5('style'),
+                ],
+            ],
+        ];
+    }
 }

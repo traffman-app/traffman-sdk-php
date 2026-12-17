@@ -250,17 +250,36 @@ echo $response->getContent();
 
 ## Content blocks
 
-The site embeds a script that fills the content blocks on its pages:
+The site serves the script that fills the content blocks on its pages, and the styles of what the script adds to
+the blocks, from its own domain: it takes them from the API, stores them as files and refreshes them from time to
+time. The script runs without `eval()`, so the Content Security Policy of the site needs nothing more than
+`script-src 'self'` for it.
 
 ```php
-$scriptUrl = $traffman->contentBlocks()->buildScriptUrl(
+use Traffman\Sdk\Enum\ContentBlockAssetType;
+
+$assets = $traffman->client()->contentBlockAssets(
     requestUrl: 'https://example.com/traffman/blocks', // your endpoint the script posts the block IDs to
     blockClass: 'traffman-block',
     formData: ['action' => 'traffman-blocks'],
-    language: 'uk',
-    extraQuery: ['ver' => '1.0.0'],
+    etag: $storedEtag, // ETag of the stored files, or null
 );
+
+if ($assets !== null) { // null: the files have not changed since $storedEtag
+    $script = $assets->get(ContentBlockAssetType::SCRIPT); // include it after the blocks
+    $style = $assets->get(ContentBlockAssetType::STYLE);
+
+    // store $script->content and $style->content as files of your own names, with $assets->etag,
+    // and use the `hash` of each file as its version in its URL
+}
 ```
+
+The script holds the parameters, so keep the files of each set of them apart. The language of the page goes on
+every block, `data-language="uk"` (next to `data-id`): the script sends it with the block IDs and shows the brand
+in it, so one set of the files serves all the languages of the site. Skip the assets of the types this SDK does not
+know: a later API may add more.
+
+`contentBlocks()->buildScriptUrl()`, the signed URL of the script the page loaded from the API, is deprecated.
 
 Your endpoint gets the targeted content and signs every item for its block:
 

@@ -141,6 +141,11 @@ if ($contentBlock->lastRequestedAt === null) {
     // stopped working: no content requests for the last 72 hours
 }
 
+// current settings
+$settings = $traffman->client()->iam()->settings;
+$settings->contentLanguage;  // ContentLanguageMode, null for a mode of a later API version
+$settings->contentTopicTags; // ['travel', 'food']
+
 // null fields are left unchanged, an empty list clears a setting
 $traffman->client()->updateSettings(new SettingsUpdate(
     contentLanguage: ContentLanguageMode::EXACT,
@@ -210,6 +215,7 @@ $iam = ClientIam::fromArray([
     'id' => '...',
     'subscription' => [/* ... */],
     'contentBlock' => ['idle' => false, 'lastRequestedAt' => null],
+    'settings' => ['contentLanguage' => 0, 'contentTopicTags' => [], 'blacklistDomains' => [], 'blacklistWords' => []],
     /* ... */
 ]);
 ```

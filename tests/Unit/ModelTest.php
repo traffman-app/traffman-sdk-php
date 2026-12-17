@@ -68,6 +68,17 @@ final class ModelTest extends TestCase
         self::assertSame($contentBlock, $iam->contentBlock->raw);
     }
 
+    public function testSettingsContentLanguageOfALaterApiVersionIsNull(): void
+    {
+        $data = array_replace_recursive(Fixtures::iam(), ['settings' => ['contentLanguage' => 99]]);
+
+        $iam = ClientIam::fromArray($data);
+
+        self::assertNull($iam->settings->contentLanguage);
+        self::assertSame(99, $iam->settings->raw['contentLanguage']);
+        self::assertSame(['travel', 'food'], $iam->settings->contentTopicTags);
+    }
+
     /**
      * @return iterable<string, array{array<string, mixed>, ?array{string, int, int}}>
      */

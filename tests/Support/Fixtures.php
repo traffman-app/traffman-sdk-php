@@ -25,6 +25,12 @@ final class Fixtures
                 'resumable' => false,
             ],
             'contentBlock' => ['idle' => false, 'lastRequestedAt' => '2026-11-21T10:00:00+00:00'],
+            'settings' => [
+                'contentLanguage' => 1,
+                'contentTopicTags' => ['travel', 'food'],
+                'blacklistDomains' => ['example.org'],
+                'blacklistWords' => ['casino'],
+            ],
             'createdAt' => '2025-01-15T10:00:00+00:00',
             'version' => ['required' => '1.0.0', 'preferable' => '1.2.0'],
         ];

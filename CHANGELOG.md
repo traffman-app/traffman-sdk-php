@@ -8,6 +8,9 @@
   of the stored files, it gives `null` while they have not changed. The `ContentBlockAssetType` enum names the known
   types. The script takes the language of the page from the `data-language` attribute of the blocks, so one set of
   the files serves all the languages of the site.
+- Client info (`iam`): the settings of the client, `ClientIam::$settings` (`ClientSettings` model with
+  `contentLanguage`, `contentTopicTags`, `blacklistDomains` and `blacklistWords`), the ones `updateSettings()`
+  changes. The settings are required in the response, so this version needs the API that gives them.
 - `contentBlocks()->buildScriptUrl()` is deprecated: the page loaded that script from the API, packed into `eval()`.
 
 ## 1.3.0 – 2026-12-16

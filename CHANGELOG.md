@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.4.0 – Unreleased
+## 1.4.0 – 2026-12-18
 
 - Content blocks: the script and the styles of the blocks, `client()->contentBlockAssets()`
   (`ContentBlockAssets` model with the list of `ContentBlockAsset` files – `type`, `content`, `hash` – and the
@@ -10,7 +10,9 @@
   the files serves all the languages of the site.
 - Client info (`iam`): the settings of the client, `ClientIam::$settings` (`ClientSettings` model with
   `contentLanguage`, `contentTopicTags`, `blacklistDomains` and `blacklistWords`), the ones `updateSettings()`
-  changes. The settings are required in the response, so this version needs the API that gives them.
+  changes. `contentLanguage` is `null` for a mode of a later API version (its value is in
+  `$raw['contentLanguage']`). The settings are required in the response, so this version needs the API that gives
+  them.
 - `contentBlocks()->buildScriptUrl()` is deprecated: the page loaded that script from the API, packed into `eval()`.
 
 ## 1.3.0 – 2026-12-16
